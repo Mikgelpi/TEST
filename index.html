@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Editor Allarmi HMI</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f0f2f5; }
+        .container { max-width: 1100px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .actions { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; background: #e9ecef; padding: 15px; border-radius: 8px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        
+        button { cursor: pointer; padding: 8px 15px; border: none; border-radius: 4px; transition: 0.3s; }
+        .btn-add { background-color: #28a745; color: white; }
+        .btn-export { background-color: #17a2b8; color: white; }
+        .btn-delete { background-color: #dc3545; color: white; padding: 5px 10px; }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+        .form-group { margin-top: 15px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; display: none; }
+        input { padding: 8px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Editor Avanzato Allarmi (.hmialr)</h1>
+    
+    <div class="actions">
+        <input type="file" id="fileInput" accept=".hmialr">
+        <button class="btn-add" onclick="toggleAddForm()">+ Nuovo Allarme</button>
+        <button class="btn-export" id="exportBtn" onclick="exportAlarms()" disabled>Esporta File .hmialr</button>
+    </div>
+
+    <div id="addForm" class="form-group">
+        <h3>Aggiungi Nuovo Allarme</h3>
+        <input type="text" id="newName" placeholder="Nome Allarme (es. Allarme 10)">
+        <input type="text" id="newVar" placeholder="Variabile PLC (es. Allarmi0.1)">
+        <input type="text" id="newTitle" placeholder="Messaggio per Operatore">
+        <button class="btn-add" onclick="addNewAlarm()">Inserisci</button>
+        <button onclick="toggleAddForm()">Annulla</button>
+    </div>
+
+    <table id="alarmTable">
+        <thead>
+            <tr>
+                <th>Nome Allarme</th>
+                <th>Variabile PLC</th>
+                <th>Messaggio (Titolo)</th>
+                <th>Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+</div>
+
+<script>
+    let alarmsData = [];
+
+    // Caricamento e Parsing del file
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(e.target.result, "text/xml");
+            const alarms = xmlDoc.getElementsByTagName("Alarm");
+            
+            alarmsData = []; // Reset array
+            for (let i = 0; i < alarms.length; i++) {
+                const nameNode = alarms[i].getElementsByTagName("Name")[0];
+                const thresholdNode = alarms[i].getElementsByTagName("Threshold")[0];
+                const thresholdNameNode = thresholdNode ? thresholdNode.getElementsByTagName("Name")[0] : null;
+
+                alarmsData.push({
+                    name: nameNode ? nameNode.textContent : "",
+                    variable: nameNode ? nameNode.getAttribute("Variable") : "",
+                    title: thresholdNameNode ? thresholdNameNode.getAttribute("Title") : ""
+                });
+            }
+            renderTable();
+            document.getElementById('exportBtn').disabled = false;
+        };
+        reader.readAsText(file);
+    });
+
+    // Funzione per disegnare la tabella
+    function renderTable() {
+        const tbody = document.querySelector("#alarmTable tbody");
+        tbody.innerHTML = "";
+        
+        alarmsData.forEach((alarm, index) => {
+            const row = `<tr>
+                <td>${alarm.name}</td>
+                <td>${alarm.variable}</td>
+                <td>${alarm.title}</td>
+                <td><button class="btn-delete" onclick="deleteAlarm(${index})">Elimina</button></td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function toggleAddForm() {
+        const form = document.getElementById('addForm');
+        form.style.display = form.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function addNewAlarm() {
+        const name = document.getElementById('newName').value;
+        const variable = document.getElementById('newVar').value;
+        const title = document.getElementById('newTitle').value;
+
+        if (name && variable) {
+            alarmsData.push({ name, variable, title });
+            renderTable();
+            toggleAddForm();
+            // Pulisci campi
+            document.getElementById('newName').value = "";
+            document.getElementById('newVar').value = "";
+            document.getElementById('newTitle').value = "";
+            document.getElementById('exportBtn').disabled = false;
+        } else {
+            alert("Nome e Variabile sono obbligatori!");
+        }
+    }
+
+    function deleteAlarm(index) {
+        if (confirm("Sei sicuro di voler eliminare questo allarme?")) {
+            alarmsData.splice(index, 1);
+            renderTable();
+        }
+    }
+
+    // Esportazione in formato XML originale
+    function exportAlarms() {
+        let xmlString = '<?xml version="1.0" encoding="UTF-16" ?>\n<Alarms>\n<AlarmList>\n';
+
+        alarmsData.forEach(alarm => {
+            xmlString += `  <Alarm>
+    <Name Device="" Variable="${alarm.variable}" Area="" ThresholdExclusive="0" Enabled="1" OnQualityGood="1" VariableDuration="0" EnableVariable="" EnableDispMsg="" Hysteresis="0" EventsCache="1024">${alarm.name}</Name>
+    <ThresholdList>
+      <Threshold>
+        <Name Area="" Title="${alarm.title}" Help="" DurationFormat="" ReadAccessLevel="4294901760" WriteAccessLevel="4294901760">Digitale</Name>
+        <Execution Condition="2" Threshold="1" ThresholdVar="" ThresholdLow="0" ThresholdVarLow="" VariableStatus="" Severity="1" SeverityVar="" SecDelay="0" RunCommandAtServer="0"/>
+        <Commands/><CommandsOn/><CommandsAck/><CommandsReset/><CommandsOff/>
+        <Style BackColor="4294967295" TextColor="4294967295" BlinkBackColor="4294967295" BlinkTextColor="4294967295" Print="1" Log="1" BlinkOnNewAlarm="1" VarTimeStamp="0" SupportAck="0" SupportReset="0" SupportResetConditionOn="1" BmpFile="" SndFile="" BeepEnabled="1" PlaysoundContinuosly="0" CommentOnAck="0"/>
+        <Recipient Attachment="" DispatchingText=""/>
+        <SendEmail SendON="0" SendACK="0" SendRESET="0" SendOFF="0"/>
+        <SendSMS SendON="0" SendACK="0" SendRESET="0" SendOFF="0"/>
+      </Threshold>
+    </ThresholdList>
+  </Alarm>\n`;
+        });
+
+        xmlString += '</AlarmList>\n</Alarms>';
+
+        const blob = new Blob([xmlString], { type: "text/xml" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "modificato_" + (new Date().getTime()) + ".hmialr";
+        link.click();
+    }
+</script>
+
+</body>
+</html>
