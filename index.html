@@ -2,170 +2,76 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Editor Allarmi HMI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meteo Storo (TN)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; background-color: #f0f2f5; }
-        .container { max-width: 1100px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .actions { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; background: #e9ecef; padding: 15px; border-radius: 8px; }
-        
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
-        th { background-color: #007bff; color: white; }
-        tr:hover { background-color: #f1f1f1; }
-        
-        button { cursor: pointer; padding: 8px 15px; border: none; border-radius: 4px; transition: 0.3s; }
-        .btn-add { background-color: #28a745; color: white; }
-        .btn-export { background-color: #17a2b8; color: white; }
-        .btn-delete { background-color: #dc3545; color: white; padding: 5px 10px; }
-        button:disabled { background-color: #ccc; cursor: not-allowed; }
-
-        .form-group { margin-top: 15px; border: 1px solid #ddd; padding: 15px; border-radius: 5px; display: none; }
-        input { padding: 8px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 15px; shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; min-width: 250px; }
+        .city { font-size: 1.5rem; color: #333; margin-bottom: 0.5rem; }
+        .temp { font-size: 3rem; font-weight: bold; color: #007bff; margin: 1rem 0; }
+        .icon { font-size: 4rem; margin: 1rem 0; color: #555; }
+        .desc { text-transform: capitalize; color: #666; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>Editor Avanzato Allarmi (.hmialr)</h1>
-    
-    <div class="actions">
-        <input type="file" id="fileInput" accept=".hmialr">
-        <button class="btn-add" onclick="toggleAddForm()">+ Nuovo Allarme</button>
-        <button class="btn-export" id="exportBtn" onclick="exportAlarms()" disabled>Esporta File .hmialr</button>
+    <div class="card">
+        <div class="city">Storo (TN)</div>
+        <div id="weather-icon" class="icon"><i class="fas fa-spinner fa-spin"></i></div>
+        <div id="temperature" class="temp">--°C</div>
+        <div id="description" class="desc">Caricamento...</div>
     </div>
 
-    <div id="addForm" class="form-group">
-        <h3>Aggiungi Nuovo Allarme</h3>
-        <input type="text" id="newName" placeholder="Nome Allarme (es. Allarme 10)">
-        <input type="text" id="newVar" placeholder="Variabile PLC (es. Allarmi0.1)">
-        <input type="text" id="newTitle" placeholder="Messaggio per Operatore">
-        <button class="btn-add" onclick="addNewAlarm()">Inserisci</button>
-        <button onclick="toggleAddForm()">Annulla</button>
-    </div>
+    <script>
+        // Coordinate di Storo (TN)
+        const lat = 45.8491;
+        const lon = 10.5811;
+        const apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
 
-    <table id="alarmTable">
-        <thead>
-            <tr>
-                <th>Nome Allarme</th>
-                <th>Variabile PLC</th>
-                <th>Messaggio (Titolo)</th>
-                <th>Azioni</th>
-            </tr>
-        </thead>
-        <tbody>
-            </tbody>
-    </table>
-</div>
+        // Funzione per associare il codice meteo a un'icona e descrizione
+        function getWeatherDetails(code) {
+            // Codici WMO (World Meteorological Organization)
+            const mapping = {
+                0: { icon: 'fa-sun', desc: 'Cielo Sereno', color: '#f39c12' },
+                1: { icon: 'fa-cloud-sun', desc: 'Prevalenza di sereno', color: '#f1c40f' },
+                2: { icon: 'fa-cloud-sun', desc: 'Poco nuvoloso', color: '#f1c40f' },
+                3: { icon: 'fa-cloud', desc: 'Nuvoloso', color: '#7f8c8d' },
+                45: { icon: 'fa-smog', desc: 'Nebbia', color: '#95a5a6' },
+                51: { icon: 'fa-cloud-rain', desc: 'Pioggerellina', color: '#3498db' },
+                61: { icon: 'fa-cloud-showers-heavy', desc: 'Pioggia', color: '#2980b9' },
+                71: { icon: 'fa-snowflake', desc: 'Neve', color: '#ecf0f1' },
+                95: { icon: 'fa-bolt', desc: 'Temporale', color: '#2c3e50' }
+            };
+            return mapping[code] || { icon: 'fa-cloud', desc: 'Variabile', color: '#7f8c8d' };
+        }
 
-<script>
-    let alarmsData = [];
+        async function fetchWeather() {
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                const current = data.current_weather;
+                const details = getWeatherDetails(current.weathercode);
 
-    // Caricamento e Parsing del file
-    document.getElementById('fileInput').addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
+                // Aggiorniamo l'interfaccia
+                document.getElementById('temperature').innerText = `${Math.round(current.temperature)}°C`;
+                document.getElementById('description').innerText = details.desc;
+                
+                const iconDiv = document.getElementById('weather-icon');
+                iconDiv.innerHTML = `<i class="fas ${details.icon}"></i>`;
+                iconDiv.style.color = details.color;
 
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const parser = new DOMParser();
-            const xmlDoc = parser.parseFromString(e.target.result, "text/xml");
-            const alarms = xmlDoc.getElementsByTagName("Alarm");
-            
-            alarmsData = []; // Reset array
-            for (let i = 0; i < alarms.length; i++) {
-                const nameNode = alarms[i].getElementsByTagName("Name")[0];
-                const thresholdNode = alarms[i].getElementsByTagName("Threshold")[0];
-                const thresholdNameNode = thresholdNode ? thresholdNode.getElementsByTagName("Name")[0] : null;
-
-                alarmsData.push({
-                    name: nameNode ? nameNode.textContent : "",
-                    variable: nameNode ? nameNode.getAttribute("Variable") : "",
-                    title: thresholdNameNode ? thresholdNameNode.getAttribute("Title") : ""
-                });
+            } catch (error) {
+                console.error("Errore nel recupero dati:", error);
+                document.getElementById('description').innerText = "Errore dati";
             }
-            renderTable();
-            document.getElementById('exportBtn').disabled = false;
-        };
-        reader.readAsText(file);
-    });
-
-    // Funzione per disegnare la tabella
-    function renderTable() {
-        const tbody = document.querySelector("#alarmTable tbody");
-        tbody.innerHTML = "";
-        
-        alarmsData.forEach((alarm, index) => {
-            const row = `<tr>
-                <td>${alarm.name}</td>
-                <td>${alarm.variable}</td>
-                <td>${alarm.title}</td>
-                <td><button class="btn-delete" onclick="deleteAlarm(${index})">Elimina</button></td>
-            </tr>`;
-            tbody.innerHTML += row;
-        });
-    }
-
-    function toggleAddForm() {
-        const form = document.getElementById('addForm');
-        form.style.display = form.style.display === 'block' ? 'none' : 'block';
-    }
-
-    function addNewAlarm() {
-        const name = document.getElementById('newName').value;
-        const variable = document.getElementById('newVar').value;
-        const title = document.getElementById('newTitle').value;
-
-        if (name && variable) {
-            alarmsData.push({ name, variable, title });
-            renderTable();
-            toggleAddForm();
-            // Pulisci campi
-            document.getElementById('newName').value = "";
-            document.getElementById('newVar').value = "";
-            document.getElementById('newTitle').value = "";
-            document.getElementById('exportBtn').disabled = false;
-        } else {
-            alert("Nome e Variabile sono obbligatori!");
         }
-    }
 
-    function deleteAlarm(index) {
-        if (confirm("Sei sicuro di voler eliminare questo allarme?")) {
-            alarmsData.splice(index, 1);
-            renderTable();
-        }
-    }
-
-    // Esportazione in formato XML originale
-    function exportAlarms() {
-        let xmlString = '<?xml version="1.0" encoding="UTF-16" ?>\n<Alarms>\n<AlarmList>\n';
-
-        alarmsData.forEach(alarm => {
-            xmlString += `  <Alarm>
-    <Name Device="" Variable="${alarm.variable}" Area="" ThresholdExclusive="0" Enabled="1" OnQualityGood="1" VariableDuration="0" EnableVariable="" EnableDispMsg="" Hysteresis="0" EventsCache="1024">${alarm.name}</Name>
-    <ThresholdList>
-      <Threshold>
-        <Name Area="" Title="${alarm.title}" Help="" DurationFormat="" ReadAccessLevel="4294901760" WriteAccessLevel="4294901760">Digitale</Name>
-        <Execution Condition="2" Threshold="1" ThresholdVar="" ThresholdLow="0" ThresholdVarLow="" VariableStatus="" Severity="1" SeverityVar="" SecDelay="0" RunCommandAtServer="0"/>
-        <Commands/><CommandsOn/><CommandsAck/><CommandsReset/><CommandsOff/>
-        <Style BackColor="4294967295" TextColor="4294967295" BlinkBackColor="4294967295" BlinkTextColor="4294967295" Print="1" Log="1" BlinkOnNewAlarm="1" VarTimeStamp="0" SupportAck="0" SupportReset="0" SupportResetConditionOn="1" BmpFile="" SndFile="" BeepEnabled="1" PlaysoundContinuosly="0" CommentOnAck="0"/>
-        <Recipient Attachment="" DispatchingText=""/>
-        <SendEmail SendON="0" SendACK="0" SendRESET="0" SendOFF="0"/>
-        <SendSMS SendON="0" SendACK="0" SendRESET="0" SendOFF="0"/>
-      </Threshold>
-    </ThresholdList>
-  </Alarm>\n`;
-        });
-
-        xmlString += '</AlarmList>\n</Alarms>';
-
-        const blob = new Blob([xmlString], { type: "text/xml" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "modificato_" + (new Date().getTime()) + ".hmialr";
-        link.click();
-    }
-</script>
-
+        // Avvia la funzione all'apertura della pagina
+        fetchWeather();
+        // Aggiorna ogni 10 minuti
+        setInterval(fetchWeather, 600000);
+    </script>
 </body>
 </html>
