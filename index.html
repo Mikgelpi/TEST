@@ -2,252 +2,173 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meteo Storo Pro +</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Meteo Storo ✨ By ALESSIA GELPI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;800&display=swap');
         :root {
-            --glass: rgba(255, 255, 255, 0.15);
-            --text: #ffffff;
+            --disney-gradient: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 25%, #ffafbd 50%, #c9ffbf 100%);
+            --text-main: #4a148c;
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.5);
         }
-
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background: #1a1a2e; /* Fallback */
-            min-height: 100vh;
-            margin: 0;
-            color: var(--text);
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-            transition: background 1.5s ease;
+            font-family: 'Outfit', sans-serif;
+            margin: 0; min-height: 100vh;
+            display: flex; justify-content: center;
+            color: var(--text-main);
+            background: var(--disney-gradient);
+            background-size: 400% 400%;
+            animation: auraGradient 15s ease infinite;
         }
-
-        .dashboard {
-            width: 100%;
-            max-width: 1100px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        @keyframes auraGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .container { width: 100%; max-width: 450px; padding: 25px; }
+        .header { text-align: center; }
+        .header h1 { font-weight: 800; font-size: 2rem; margin: 0; color: #fff; text-shadow: 2px 2px 10px rgba(0,0,0,0.1); }
+        .header span {
+            display: inline-block; margin-top: 15px; padding: 6px 16px;
+            background: rgba(103, 58, 183, 0.15); border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 50px; font-size: 0.8rem; font-weight: 600; letter-spacing: 2px;
+            color: #673ab7; margin-bottom: 35px; text-transform: uppercase;
         }
-
-        /* Header e Orologio */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding: 0 10px;
+        .nav-bar {
+            display: flex; background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5); padding: 6px; border-radius: 100px; margin-bottom: 25px;
         }
-
-        /* Main Card Layout */
-        .hero-section {
-            display: grid;
-            grid-template-columns: 1.5fr 1fr;
-            gap: 20px;
+        .nav-btn {
+            background: transparent; border: none; color: #555; padding: 12px;
+            border-radius: 100px; font-weight: 700; font-size: 0.85rem;
+            text-transform: uppercase; cursor: pointer; flex: 1;
         }
-
-        @media (max-width: 768px) { .hero-section { grid-template-columns: 1fr; } }
-
-        .glass-card {
-            background: var(--glass);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border-radius: 24px;
-            border: 1px solid rgba(255,255,255,0.2);
-            padding: 25px;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        .nav-btn.active { background: #fff; color: #ffafbd; }
+        .magic-card {
+            background: var(--glass-bg); backdrop-filter: blur(15px);
+            border: 2px solid var(--glass-border); border-radius: 40px;
+            padding: 35px 25px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.05);
         }
-
-        .temp-main { font-size: 5.5rem; font-weight: 800; margin: 10px 0; letter-spacing: -2px; }
+        .weather-display { height: 150px; display: flex; align-items: center; justify-content: center; }
+        .weather-display i { font-size: 6rem; filter: drop-shadow(0 0 10px rgba(0,0,0,0.1)); }
         
-        /* Stats Grid */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-        .stat-item {
-            background: rgba(0,0,0,0.2);
-            padding: 15px;
-            border-radius: 15px;
-            text-align: center;
-        }
+        /* Animazioni icone */
+        .anim-spin { animation: spin 15s linear infinite; }
+        .anim-float { animation: float 3s ease-in-out infinite; }
+        .anim-rain { animation: rain 1s infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes rain { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
 
-        /* ORE: Scroll Orizzontale */
-        .hourly-scroll {
-            display: flex;
-            overflow-x: auto;
-            gap: 20px;
-            padding: 10px 0;
-            scrollbar-width: none;
+        .temp-val { font-size: 6rem; font-weight: 800; color: #fff; line-height: 1; margin: 10px 0; }
+        .weather-desc { font-size: 1.1rem; font-weight: 600; text-transform: lowercase; opacity: 0.8; margin-bottom: 25px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-chip { background: rgba(255,255,255,0.6); padding: 12px 5px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+        .stat-chip i { display: block; margin-bottom: 5px; color: #ffafbd; }
+        .day-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 18px 25px; background: rgba(255,255,255,0.2);
+            border-radius: 25px; margin-bottom: 10px; border: 1px solid var(--glass-border);
         }
-        .hourly-item {
-            min-width: 70px;
-            text-align: center;
-            background: rgba(255,255,255,0.05);
-            padding: 15px 10px;
-            border-radius: 50px;
-        }
-
-        /* Settimana */
-        .weekly-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-            gap: 15px;
-        }
-
-        /* Animazioni */
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
-        .weather-animate { animation: pulse 4s infinite ease-in-out; display: inline-block; }
+        .day-row i { font-size: 1.5rem; width: 40px; text-align: center; }
+        .day-name { font-weight: 700; text-transform: lowercase; flex: 1; margin-left: 10px; }
+        .tab { display: none; }
+        .tab.active { display: block; }
     </style>
 </head>
-<body id="bg">
-
-    <div class="dashboard">
+<body>
+    <div class="container">
         <div class="header">
-            <div>
-                <h1 style="margin:0; font-size: 2rem;">Storo, TN</h1>
-                <p id="full-date" style="opacity: 0.8; margin: 5px 0;"></p>
-            </div>
-            <div style="text-align: right;">
-                <div id="clock" style="font-size: 1.5rem; font-weight: bold;">00:00</div>
+            <h1>meteo storo ✨</h1>
+            <span>BY ALESSIA GELPI</span>
+            <div class="nav-bar">
+                <button class="nav-btn active" onclick="openTab('oggi', this)">oggi</button>
+                <button class="nav-btn" onclick="openTab('domani', this)">domani</button>
+                <button class="nav-btn" onclick="showSet('week', this)">settimana</button>
             </div>
         </div>
-
-        <div class="hero-section">
-            <div class="glass-card" style="display: flex; align-items: center; justify-content: space-around;">
-                <div>
-                    <div id="main-icon-container" class="weather-animate" style="font-size: 6rem;">
-                        <i class="fas fa-sun"></i>
-                    </div>
-                    <p id="condition-text" style="font-size: 1.2rem; text-transform: capitalize; margin: 10px 0;"></p>
-                </div>
-                <div style="text-align: right;">
-                    <div class="temp-main" id="current-temp">--°C</div>
-                    <span id="feels-like" style="opacity: 0.8;">Percepita: --°C</span>
-                </div>
-            </div>
-
-            <div class="glass-card">
-                <h3 style="margin-top:0"><i class="fas fa-info-circle"></i> Dettagli ora</h3>
+        <div id="oggi" class="tab active">
+            <div class="magic-card">
+                <div class="weather-display" id="icon-now"><i class="fas fa-spinner fa-spin"></i></div>
+                <div class="temp-val" id="temp-now">--</div>
+                <div class="weather-desc" id="desc-now">...</div>
                 <div class="stats-grid">
-                    <div class="stat-item">
-                        <i class="fas fa-droplet" style="color: #4facfe;"></i>
-                        <div style="font-size: 0.8rem; margin-top:5px;">Umidità</div>
-                        <div id="stat-humidity" style="font-weight:bold;">--%</div>
-                    </div>
-                    <div class="stat-item">
-                        <i class="fas fa-wind" style="color: #a1c4fd;"></i>
-                        <div style="font-size: 0.8rem; margin-top:5px;">Vento</div>
-                        <div id="stat-wind" style="font-weight:bold;">-- km/h</div>
-                    </div>
-                    <div class="stat-item">
-                        <i class="fas fa-sun" style="color: #f6d365;"></i>
-                        <div style="font-size: 0.8rem; margin-top:5px;">UV Index</div>
-                        <div id="stat-uv" style="font-weight:bold;">--</div>
-                    </div>
-                    <div class="stat-item">
-                        <i class="fas fa-cloud" style="color: #d2d2d2;"></i>
-                        <div style="font-size: 0.8rem; margin-top:5px;">Nuvole</div>
-                        <div id="stat-clouds" style="font-weight:bold;">--%</div>
-                    </div>
+                    <div class="stat-chip"><i class="fas fa-droplet"></i> <span id="hum-now">--</span></div>
+                    <div class="stat-chip"><i class="fas fa-wind"></i> <span id="wind-now">--</span></div>
+                    <div class="stat-chip"><i class="fas fa-sun"></i> <span id="uv-now">uv --</span></div>
                 </div>
             </div>
         </div>
-
-        <div class="glass-card">
-            <h3 style="margin-top:0"><i class="far fa-clock"></i> Nelle prossime ore</h3>
-            <div class="hourly-scroll" id="hourly-container">
-                </div>
-        </div>
-
-        <div class="weekly-row" id="weekly-container">
+        <div id="domani" class="tab">
+            <div class="magic-card">
+                <div class="weather-desc" style="text-transform: uppercase; letter-spacing: 2px;">DOMANI</div>
+                <div id="icon-next" class="weather-display"></div>
+                <div class="temp-val" id="temp-next">--</div>
+                <div id="desc-next" class="weather-desc">--</div>
             </div>
+        </div>
+        <div id="week" class="tab"><div id="list-week"></div></div>
     </div>
 
     <script>
-        const LAT = 45.8491;
-        const LON = 10.5811;
-        const API = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,cloud_cover&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&timezone=Europe%2FBerlin`;
-
-        const weatherData = {
-            0: { icon: 'fa-sun', desc: 'Sereno', bg: 'linear-gradient(135deg, #f5af19, #f12711)' },
-            1: { icon: 'fa-cloud-sun', desc: 'Quasi Sereno', bg: 'linear-gradient(135deg, #FFB75E, #ED8F03)' },
-            2: { icon: 'fa-cloud-sun', desc: 'Poco Nuvoloso', bg: 'linear-gradient(135deg, #485563, #29323c)' },
-            3: { icon: 'fa-cloud', desc: 'Nuvoloso', bg: 'linear-gradient(135deg, #757f9a, #d7dde8)' },
-            45: { icon: 'fa-smog', desc: 'Nebbia', bg: 'linear-gradient(135deg, #bdc3c7, #2c3e50)' },
-            61: { icon: 'fa-cloud-rain', desc: 'Pioggia', bg: 'linear-gradient(135deg, #00c6fb, #005bea)' },
-            71: { icon: 'fa-snowflake', desc: 'Neve', bg: 'linear-gradient(135deg, #e6e9f0, #eef1f5)' },
-            95: { icon: 'fa-bolt', desc: 'Temporale', bg: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }
+        const mapping = {
+            0: { icon: 'fa-sun', color: '#ffd700', anim: 'anim-spin', desc: 'sole splendente' },
+            1: { icon: 'fa-cloud-sun', color: '#ffffff', anim: 'anim-float', desc: 'quasi sereno' },
+            2: { icon: 'fa-cloud-sun', color: '#ffffff', anim: 'anim-float', desc: 'poco nuvoloso' },
+            3: { icon: 'fa-cloud', color: '#ffffff', anim: 'anim-float', desc: 'nuvoloso vibe' },
+            45: { icon: 'fa-smog', color: '#ffffff', anim: 'anim-float', desc: 'nebbia' },
+            61: { icon: 'fa-cloud-showers-heavy', color: '#00d2ff', anim: 'anim-rain', desc: 'pioggerella' },
+            63: { icon: 'fa-cloud-rain', color: '#00d2ff', anim: 'anim-rain', desc: 'pioggia' },
+            95: { icon: 'fa-bolt-lightning', color: '#bd00ff', anim: '', desc: 'temporale' }
         };
 
-        function getW(code) { return weatherData[code] || weatherData[3]; }
-
-        async function updateMeteo() {
-            try {
-                const res = await fetch(API);
-                const data = await res.json();
-
-                // Current
-                const c = data.current;
-                const w = getW(c.weather_code);
-                
-                document.getElementById('bg').style.background = w.bg;
-                document.getElementById('current-temp').innerText = `${Math.round(c.temperature_2m)}°`;
-                document.getElementById('feels-like').innerText = `Percepita: ${Math.round(c.apparent_temperature)}°C`;
-                document.getElementById('condition-text').innerText = w.desc;
-                document.getElementById('main-icon-container').innerHTML = `<i class="fas ${w.icon}"></i>`;
-                
-                // Stats
-                document.getElementById('stat-humidity').innerText = `${c.relative_humidity_2m}%`;
-                document.getElementById('stat-wind').innerText = `${c.wind_speed_10m} km/h`;
-                document.getElementById('stat-uv').innerText = data.daily.uv_index_max[0];
-                document.getElementById('stat-clouds').innerText = `${c.cloud_cover}%`;
-
-                // Hourly
-                const hContainer = document.getElementById('hourly-container');
-                hContainer.innerHTML = '';
-                for(let i=0; i<24; i++) {
-                    const hW = getW(data.hourly.weather_code[i]);
-                    const time = new Date(data.hourly.time[i]).getHours();
-                    hContainer.innerHTML += `
-                        <div class="hourly-item">
-                            <div style="font-size:0.7rem; opacity:0.7">${time}:00</div>
-                            <i class="fas ${hW.icon}" style="margin:10px 0; display:block"></i>
-                            <div style="font-weight:bold">${Math.round(data.hourly.temperature_2m[i])}°</div>
-                        </div>
-                    `;
-                }
-
-                // Weekly
-                const wContainer = document.getElementById('weekly-container');
-                wContainer.innerHTML = '';
-                for(let i=1; i<7; i++) {
-                    const dayW = getW(data.daily.weather_code[i]);
-                    const date = new Date(data.daily.time[i]).toLocaleDateString('it-IT', {weekday:'short'});
-                    wContainer.innerHTML += `
-                        <div class="glass-card" style="text-align:center; padding: 15px">
-                            <div style="text-transform:uppercase; font-size:0.8rem; font-weight:bold">${date}</div>
-                            <i class="fas ${dayW.icon}" style="font-size:1.5rem; margin:15px 0; display:block"></i>
-                            <div>${Math.round(data.daily.temperature_2m_max[i])}° <span style="opacity:0.6; font-size:0.9rem">${Math.round(data.daily.temperature_2m_min[i])}°</span></div>
-                        </div>
-                    `;
-                }
-
-            } catch (e) { console.error(e); }
+        function openTab(id, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
         }
 
-        // Clock
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('clock').innerText = now.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
-            document.getElementById('full-date').innerText = now.toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'});
+        function showSet(id, btn) {
+            openTab(id, btn);
+            getWeekMeteo();
         }
 
-        setInterval(updateClock, 1000);
-        updateClock();
-        updateMeteo();
-        setInterval(updateMeteo, 600000);
+        async function getMeteo() {
+            const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.8491&longitude=10.5811&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,uv_index_max&timezone=Europe%2FBerlin");
+            const data = await res.json();
+            const cur = data.current;
+            const w = mapping[cur.weather_code] || mapping[3];
+            
+            document.getElementById('temp-now').innerText = Math.round(cur.temperature_2m) + '°';
+            document.getElementById('desc-now').innerText = w.desc;
+            document.getElementById('icon-now').innerHTML = `<i class="fas ${w.icon} ${w.anim}" style="color: ${w.color}"></i>`;
+            document.getElementById('hum-now').innerText = cur.relative_humidity_2m + '%';
+            document.getElementById('wind-now').innerText = Math.round(cur.wind_speed_10m) + ' km/h';
+            document.getElementById('uv-now').innerText = 'uv ' + Math.round(data.daily.uv_index_max[0]);
+
+            const dW = mapping[data.daily.weather_code[1]] || mapping[3];
+            document.getElementById('temp-next').innerText = Math.round(data.daily.temperature_2m_max[1]) + '°';
+            document.getElementById('desc-next').innerText = dW.desc;
+            document.getElementById('icon-next').innerHTML = `<i class="fas ${dW.icon} ${dW.anim}" style="color: ${dW.color}"></i>`;
+        }
+
+        async function getWeekMeteo() {
+            const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=45.8491&longitude=10.5811&daily=weather_code,temperature_2m_max&timezone=Europe%2FBerlin");
+            const data = await res.json();
+            const list = document.getElementById('list-week');
+            list.innerHTML = '';
+            for(let i=0; i<7; i++) {
+                const d = mapping[data.daily.weather_code[i]] || mapping[3];
+                const date = new Date(data.daily.time[i]).toLocaleDateString('it-IT', {weekday: 'long'});
+                list.innerHTML += `
+                    <div class="day-row">
+                        <i class="fas ${d.icon}" style="color: ${d.color}"></i>
+                        <span class="day-name">${date}</span>
+                        <span style="font-weight: 800;">${Math.round(data.daily.temperature_2m_max[i])}°</span>
+                    </div>`;
+            }
+        }
+        getMeteo();
     </script>
 </body>
 </html>
