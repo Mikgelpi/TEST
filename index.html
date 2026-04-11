@@ -3,75 +3,251 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meteo Storo (TN)</title>
+    <title>Meteo Storo Pro +</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; margin: 0; }
-        .card { background: white; padding: 2rem; border-radius: 15px; shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; min-width: 250px; }
-        .city { font-size: 1.5rem; color: #333; margin-bottom: 0.5rem; }
-        .temp { font-size: 3rem; font-weight: bold; color: #007bff; margin: 1rem 0; }
-        .icon { font-size: 4rem; margin: 1rem 0; color: #555; }
-        .desc { text-transform: capitalize; color: #666; }
+        :root {
+            --glass: rgba(255, 255, 255, 0.15);
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: #1a1a2e; /* Fallback */
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            transition: background 1.5s ease;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header e Orologio */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 0 10px;
+        }
+
+        /* Main Card Layout */
+        .hero-section {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) { .hero-section { grid-template-columns: 1fr; } }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .temp-main { font-size: 5.5rem; font-weight: 800; margin: 10px 0; letter-spacing: -2px; }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .stat-item {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        /* ORE: Scroll Orizzontale */
+        .hourly-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding: 10px 0;
+            scrollbar-width: none;
+        }
+        .hourly-item {
+            min-width: 70px;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            padding: 15px 10px;
+            border-radius: 50px;
+        }
+
+        /* Settimana */
+        .weekly-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+        }
+
+        /* Animazioni */
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .weather-animate { animation: pulse 4s infinite ease-in-out; display: inline-block; }
     </style>
 </head>
-<body>
+<body id="bg">
 
-    <div class="card">
-        <div class="city">Storo (TN)</div>
-        <div id="weather-icon" class="icon"><i class="fas fa-spinner fa-spin"></i></div>
-        <div id="temperature" class="temp">--°C</div>
-        <div id="description" class="desc">Caricamento...</div>
+    <div class="dashboard">
+        <div class="header">
+            <div>
+                <h1 style="margin:0; font-size: 2rem;">Storo, TN</h1>
+                <p id="full-date" style="opacity: 0.8; margin: 5px 0;"></p>
+            </div>
+            <div style="text-align: right;">
+                <div id="clock" style="font-size: 1.5rem; font-weight: bold;">00:00</div>
+            </div>
+        </div>
+
+        <div class="hero-section">
+            <div class="glass-card" style="display: flex; align-items: center; justify-content: space-around;">
+                <div>
+                    <div id="main-icon-container" class="weather-animate" style="font-size: 6rem;">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <p id="condition-text" style="font-size: 1.2rem; text-transform: capitalize; margin: 10px 0;"></p>
+                </div>
+                <div style="text-align: right;">
+                    <div class="temp-main" id="current-temp">--°C</div>
+                    <span id="feels-like" style="opacity: 0.8;">Percepita: --°C</span>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h3 style="margin-top:0"><i class="fas fa-info-circle"></i> Dettagli ora</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <i class="fas fa-droplet" style="color: #4facfe;"></i>
+                        <div style="font-size: 0.8rem; margin-top:5px;">Umidità</div>
+                        <div id="stat-humidity" style="font-weight:bold;">--%</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-wind" style="color: #a1c4fd;"></i>
+                        <div style="font-size: 0.8rem; margin-top:5px;">Vento</div>
+                        <div id="stat-wind" style="font-weight:bold;">-- km/h</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-sun" style="color: #f6d365;"></i>
+                        <div style="font-size: 0.8rem; margin-top:5px;">UV Index</div>
+                        <div id="stat-uv" style="font-weight:bold;">--</div>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-cloud" style="color: #d2d2d2;"></i>
+                        <div style="font-size: 0.8rem; margin-top:5px;">Nuvole</div>
+                        <div id="stat-clouds" style="font-weight:bold;">--%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3 style="margin-top:0"><i class="far fa-clock"></i> Nelle prossime ore</h3>
+            <div class="hourly-scroll" id="hourly-container">
+                </div>
+        </div>
+
+        <div class="weekly-row" id="weekly-container">
+            </div>
     </div>
 
     <script>
-        // Coordinate di Storo (TN)
-        const lat = 45.8491;
-        const lon = 10.5811;
-        const apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`;
+        const LAT = 45.8491;
+        const LON = 10.5811;
+        const API = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,cloud_cover&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max&timezone=Europe%2FBerlin`;
 
-        // Funzione per associare il codice meteo a un'icona e descrizione
-        function getWeatherDetails(code) {
-            // Codici WMO (World Meteorological Organization)
-            const mapping = {
-                0: { icon: 'fa-sun', desc: 'Cielo Sereno', color: '#f39c12' },
-                1: { icon: 'fa-cloud-sun', desc: 'Prevalenza di sereno', color: '#f1c40f' },
-                2: { icon: 'fa-cloud-sun', desc: 'Poco nuvoloso', color: '#f1c40f' },
-                3: { icon: 'fa-cloud', desc: 'Nuvoloso', color: '#7f8c8d' },
-                45: { icon: 'fa-smog', desc: 'Nebbia', color: '#95a5a6' },
-                51: { icon: 'fa-cloud-rain', desc: 'Pioggerellina', color: '#3498db' },
-                61: { icon: 'fa-cloud-showers-heavy', desc: 'Pioggia', color: '#2980b9' },
-                71: { icon: 'fa-snowflake', desc: 'Neve', color: '#ecf0f1' },
-                95: { icon: 'fa-bolt', desc: 'Temporale', color: '#2c3e50' }
-            };
-            return mapping[code] || { icon: 'fa-cloud', desc: 'Variabile', color: '#7f8c8d' };
-        }
+        const weatherData = {
+            0: { icon: 'fa-sun', desc: 'Sereno', bg: 'linear-gradient(135deg, #f5af19, #f12711)' },
+            1: { icon: 'fa-cloud-sun', desc: 'Quasi Sereno', bg: 'linear-gradient(135deg, #FFB75E, #ED8F03)' },
+            2: { icon: 'fa-cloud-sun', desc: 'Poco Nuvoloso', bg: 'linear-gradient(135deg, #485563, #29323c)' },
+            3: { icon: 'fa-cloud', desc: 'Nuvoloso', bg: 'linear-gradient(135deg, #757f9a, #d7dde8)' },
+            45: { icon: 'fa-smog', desc: 'Nebbia', bg: 'linear-gradient(135deg, #bdc3c7, #2c3e50)' },
+            61: { icon: 'fa-cloud-rain', desc: 'Pioggia', bg: 'linear-gradient(135deg, #00c6fb, #005bea)' },
+            71: { icon: 'fa-snowflake', desc: 'Neve', bg: 'linear-gradient(135deg, #e6e9f0, #eef1f5)' },
+            95: { icon: 'fa-bolt', desc: 'Temporale', bg: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }
+        };
 
-        async function fetchWeather() {
+        function getW(code) { return weatherData[code] || weatherData[3]; }
+
+        async function updateMeteo() {
             try {
-                const response = await fetch(apiUrl);
-                const data = await response.json();
-                
-                const current = data.current_weather;
-                const details = getWeatherDetails(current.weathercode);
+                const res = await fetch(API);
+                const data = await res.json();
 
-                // Aggiorniamo l'interfaccia
-                document.getElementById('temperature').innerText = `${Math.round(current.temperature)}°C`;
-                document.getElementById('description').innerText = details.desc;
+                // Current
+                const c = data.current;
+                const w = getW(c.weather_code);
                 
-                const iconDiv = document.getElementById('weather-icon');
-                iconDiv.innerHTML = `<i class="fas ${details.icon}"></i>`;
-                iconDiv.style.color = details.color;
+                document.getElementById('bg').style.background = w.bg;
+                document.getElementById('current-temp').innerText = `${Math.round(c.temperature_2m)}°`;
+                document.getElementById('feels-like').innerText = `Percepita: ${Math.round(c.apparent_temperature)}°C`;
+                document.getElementById('condition-text').innerText = w.desc;
+                document.getElementById('main-icon-container').innerHTML = `<i class="fas ${w.icon}"></i>`;
+                
+                // Stats
+                document.getElementById('stat-humidity').innerText = `${c.relative_humidity_2m}%`;
+                document.getElementById('stat-wind').innerText = `${c.wind_speed_10m} km/h`;
+                document.getElementById('stat-uv').innerText = data.daily.uv_index_max[0];
+                document.getElementById('stat-clouds').innerText = `${c.cloud_cover}%`;
 
-            } catch (error) {
-                console.error("Errore nel recupero dati:", error);
-                document.getElementById('description').innerText = "Errore dati";
-            }
+                // Hourly
+                const hContainer = document.getElementById('hourly-container');
+                hContainer.innerHTML = '';
+                for(let i=0; i<24; i++) {
+                    const hW = getW(data.hourly.weather_code[i]);
+                    const time = new Date(data.hourly.time[i]).getHours();
+                    hContainer.innerHTML += `
+                        <div class="hourly-item">
+                            <div style="font-size:0.7rem; opacity:0.7">${time}:00</div>
+                            <i class="fas ${hW.icon}" style="margin:10px 0; display:block"></i>
+                            <div style="font-weight:bold">${Math.round(data.hourly.temperature_2m[i])}°</div>
+                        </div>
+                    `;
+                }
+
+                // Weekly
+                const wContainer = document.getElementById('weekly-container');
+                wContainer.innerHTML = '';
+                for(let i=1; i<7; i++) {
+                    const dayW = getW(data.daily.weather_code[i]);
+                    const date = new Date(data.daily.time[i]).toLocaleDateString('it-IT', {weekday:'short'});
+                    wContainer.innerHTML += `
+                        <div class="glass-card" style="text-align:center; padding: 15px">
+                            <div style="text-transform:uppercase; font-size:0.8rem; font-weight:bold">${date}</div>
+                            <i class="fas ${dayW.icon}" style="font-size:1.5rem; margin:15px 0; display:block"></i>
+                            <div>${Math.round(data.daily.temperature_2m_max[i])}° <span style="opacity:0.6; font-size:0.9rem">${Math.round(data.daily.temperature_2m_min[i])}°</span></div>
+                        </div>
+                    `;
+                }
+
+            } catch (e) { console.error(e); }
         }
 
-        // Avvia la funzione all'apertura della pagina
-        fetchWeather();
-        // Aggiorna ogni 10 minuti
-        setInterval(fetchWeather, 600000);
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+            document.getElementById('full-date').innerText = now.toLocaleDateString('it-IT', {day:'numeric', month:'long', year:'numeric'});
+        }
+
+        setInterval(updateClock, 1000);
+        updateClock();
+        updateMeteo();
+        setInterval(updateMeteo, 600000);
     </script>
 </body>
 </html>
